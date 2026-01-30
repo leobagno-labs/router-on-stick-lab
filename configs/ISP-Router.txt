@@ -1,0 +1,56 @@
+
+Isp router config · TXT
+Copy
+
+! ISP-Router Configuration
+! Router-on-a-Stick Lab
+! Purpose: Simulates ISP-Router
+!
+!
+!
+hostname ISP-Router
+!
+!
+! ==========================================
+! WAN Interface to Customer (R1-Main)
+! ==========================================
+interface GigabitEthernet0/0
+ description WAN Link to R1-Main
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+ exit
+!
+!
+!hostame: Setting device for identification
+!Cable type: Copper Straight-Through ( Different devices), but Auto-MDIX: Automatic detection of cable type
+!WAN Link choice: Industry standard point-to-point connection
+!203.0.113.0/24 is TEST-NET-3(RFC 5737). Using /30 (Subnet Mask)- 4 IPs. Efficiency Wise.
+!no shutdown: Enables interface
+!
+! ==========================================
+! Loopback - Simulated Internet Destination
+! ==========================================
+interface Loopback0
+ description Simulated Internet DNS (Google DNS)
+ ip address 8.8.8.8 255.255.255.255
+!
+!
+!interface loopback: Virtual Interface
+!/32 mask: Single host
+!8.8.8.8: Google DNS for testing purposes
+!
+!
+!
+! ==========================================
+! Static Route to Customer's Internal Networks
+! Summary route covering all customer VLANs
+! ==========================================
+ip route 10.10.0.0 255.255.0.0 203.0.113.2
+end
+write memory
+!
+!
+! Scalable Summary Route: This sigle routing summarization covers all customer VLANs
+! ip route [destination] [mask] [next-hop]
+
+

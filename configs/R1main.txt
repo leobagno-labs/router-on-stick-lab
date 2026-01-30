@@ -1,0 +1,144 @@
+! R1-Main Configuration
+! Router-on-a-Stick Lab
+! Purpose: Border router with inter-VLAN routing, NAT, and DHCP
+!
+enable
+configure terminal
+hostname R1-Main
+!
+! ==========================================
+! DHCP Configuration
+! ==========================================
+!
+! Exclude gateway and reserved IPs
+ip dhcp excluded-address 10.10.10.1 10.10.10.10
+ip dhcp excluded-address 10.10.20.1 10.10.20.10
+ip dhcp excluded-address 10.10.30.1 10.10.30.10
+!
+! VLAN 10 - Sales/Betting Platform
+ip dhcp pool VLAN10-SALES
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ dns-server 8.8.8.8
+ dns-server 8.8.4.4
+!
+! VLAN 20 - Engineering/Development
+ip dhcp pool VLAN20-ENGINEERING
+ network 10.10.20.0 255.255.255.0
+ default-router 10.10.20.1
+ dns-server 8.8.8.8
+ dns-server 8.8.4.4
+!
+! VLAN 30 - Network Management
+ip dhcp pool VLAN30-MGMT
+ network 10.10.30.0 255.255.255.0
+ default-router 10.10.30.1
+ dns-server 8.8.8.8
+ dns-server 8.8.4.4
+!
+! ==========================================
+! WAN Interface (Outside/Public)
+! ==========================================
+interface GigabitEthernet0/0
+ description WAN to ISP Router
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ duplex auto
+ speed auto
+ no shutdown
+!
+! ==========================================
+! Physical Trunk Interface (NO IP!)
+! ==========================================
+interface GigabitEthernet0/1
+ description Trunk to SW1 - Router on a Stick
+ no ip address
+ duplex auto
+ speed auto
+ no shutdown
+!
+! ==========================================
+! Sub-Interface for VLAN 10 (Sales/Betting)
+! ==========================================
+interface GigabitEthernet0/1.10
+ description VLAN 10 - Sales/Betting Platform
+ encapsulation dot1Q 10
+ ip address 10.10.10.1 255.255.255.0
+ ip nat inside
+!
+! ==========================================
+! Sub-Interface for VLAN 20 (Engineering)
+! ==========================================
+interface GigabitEthernet0/1.20
+ description VLAN 20 - Engineering/Development
+ encapsulation dot1Q 20
+ ip address 10.10.20.1 255.255.255.0
+ ip nat inside
+!
+! ==========================================
+! Sub-Interface for VLAN 30 (Management)
+! ==========================================
+interface GigabitEthernet0/1.30
+ description VLAN 30 - Network Management
+ encapsulation dot1Q 30
+ ip address 10.10.30.1 255.255.255.0
+ ip nat inside
+!
+! ==========================================
+! Native VLAN (Security - Unused)
+! ==========================================
+interface GigabitEthernet0/1.99
+ description Native VLAN - Unused for Security
+ encapsulation dot1Q 99 native
+!
+! ==========================================
+! NAT/PAT Configuration
+! ==========================================
+!
+! Define internal networks allowed to Internet
+access-list 1 remark Internal networks allowed to Internet
+access-list 1 permit 10.10.10.0 0.0.0.255
+access-list 1 permit 10.10.20.0 0.0.0.255
+access-list 1 permit 10.10.30.0 0.0.0.255
+!
+! Enable PAT (overload)
+ip nat inside source list 1 interface GigabitEthernet0/0 overload
+!
+! ==========================================
+! Default Route to ISP (for Internet)
+! ==========================================
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+!
+! ==========================================
+! Security Configuration
+! ==========================================
+service password-encryption
+enable secret NewPassword123!
+username admin privilege 15 secret NewPassword123!
+!
+line con 0
+ login local
+ logging synchronous
+ exec-timeout 5 0
+!
+line vty 0 4
+ login local
+ transport input ssh
+!explicitly disables telnet
+  exec-timeout 10 0
+!
+! ==========================================
+! SSH Configuration
+! ==========================================
+ip domain-name lab.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+!
+! ==========================================
+! Monitoring
+! ==========================================
+logging buffered 51200 informational
+logging console warnings
+service timestamps log datetime msec
+!
+end

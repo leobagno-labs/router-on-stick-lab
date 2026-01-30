@@ -1,0 +1,126 @@
+! SW1 Configuration
+! Router-on-a-Stick Lab
+! Purpose: Core switch with VLAN segmentation
+!
+hostname SW1
+!
+! ==========================================
+! VLAN Creation
+! ==========================================
+vlan 10
+ name SALES-BETTING
+ exit
+!
+vlan 20
+ name ENGINEERING-DEVELOPMENT
+ exit
+!
+vlan 30
+ name NETWORK-MANAGEMENT
+ exit
+!
+vlan 99
+ name NATIVE-UNUSED
+ end
+ show vlan brief
+!
+! In case of deletion of VLAN---> no vlan <vlansignature>
+! ==========================================
+! Trunk Port to Router
+! ==========================================
+interface GigabitEthernet0/1
+ description TRUNK to R1-Main - Router on a Stick
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,99
+ switchport trunk native vlan 99
+ no shutdown
+!
+! ==========================================
+! VLAN 10 - Sales/Betting (12 ports: Fa0/1-12)
+! ==========================================
+interface range FastEthernet0/1-12
+ description VLAN 10 - Sales/Betting Platform
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+! Individual port for PC-Sales
+interface FastEthernet0/1
+ description PC-Sales - VLAN 10
+!
+! ==========================================
+! VLAN 20 - Engineering (8 ports: Fa0/13-20)
+! ==========================================
+interface range FastEthernet0/13-20
+ description VLAN 20 - Engineering/Development
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+! Individual port for PC-Engineering
+interface FastEthernet0/13
+ description PC-Engineering - VLAN 20
+!
+! ==========================================
+! VLAN 30 - Management (4 ports: Fa0/21-24)
+! ==========================================
+interface range FastEthernet0/21-24
+ description VLAN 30 - Network Management
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+! Individual port for PC-Management
+interface FastEthernet0/21
+ description PC-Management - VLAN 30
+!
+! ==========================================
+! Switch Management Interface
+! ==========================================
+interface Vlan30
+ description Switch Management IP - In Management VLAN
+ ip address 10.10.30.10 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.10.30.1
+!
+! ==========================================
+! Security Configuration
+! ==========================================
+service password-encryption
+!
+username admin privilege 15 secret Cisco123!
+!
+line con 0
+ login local
+ logging synchronous
+ exec-timeout 5 0
+!
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 10 0
+!
+! ==========================================
+! SSH Configuration
+! ==========================================
+ip domain-name bet365.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+!
+! ==========================================
+! Port Security Example (Fa0/1)
+! ==========================================
+interface FastEthernet0/1
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+!
+end

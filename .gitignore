@@ -1,0 +1,19 @@
+# Packet Tracer temporary/backups
+*.pkz
+*.pkt.bak
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temp
+*.log
+*.tmp
