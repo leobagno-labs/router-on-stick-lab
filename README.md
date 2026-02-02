@@ -207,7 +207,6 @@ router-on-stick-lab/
 ---
 
 ## Resources
-- **CCNA Study:** Official Cert Guide (Wendell Odom)
 - **Reference:** Cisco IOS documentation
 - **Lab Environment:** Cisco Packet Tracer 8.2+
 
